@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Food Expiry Tracker - Login</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+      font-family: Arial, sans-serif;
+    }
+
+    .login-box {
+      background: white;
+      padding: 30px;
+      width: 330px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+
+    h2 {
+      color: #2e7d32;
+      margin-bottom: 8px;
+    }
+
+    p {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-bottom: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1b5e20;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="login-box">
+  <h2>🥗 Smart Food Expiry Tracker</h2>
+  <p>Passwordless Email Login</p>
+
+  <input type="email" id="email" placeholder="Enter your email">
+  <button onclick="sendLink()">Send Login Link</button>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import {
+    getAuth,
+    sendSignInLinkToEmail,
+    isSignInWithEmailLink,
+    signInWithEmailLink
+  } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCf8Rf8aoZol4BQyR__8ZMqmTH3dPuoBf8",
+    authDomain: "otploginapp-2e46b.firebaseapp.com",
+    projectId: "otploginapp-2e46b",
+    appId: "1:1019723954172:web:10301de99ba68074e42479"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  window.sendLink = async function () {
+    const email = document.getElementById("email").value;
+    if (!email) return alert("Enter email");
+
+    const actionCodeSettings = {
+      url: window.location.href,
+      handleCodeInApp: true
+    };
+
+    await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+    localStorage.setItem("emailForSignIn", email);
+    alert("✅ Login link sent to your email");
+  };
+
+  if (isSignInWithEmailLink(auth, window.location.href)) {
+    let email = localStorage.getItem("emailForSignIn");
+    if (!email) email = prompt("Enter your email again");
+
+    signInWithEmailLink(auth, email, window.location.href)
+      .then(() => window.location.href = "dashboard.html")
+      .catch(err => alert(err.message));
+  }
+</script>
+
+</body>
+</html>
